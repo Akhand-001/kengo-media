@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Queries Desk — Kengo Media by Akhand</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#070709',
+            carbon: '#111115',
+            graphite: '#19191F',
+            crimson: '#FF2A3C',
+            ember: '#FF5A36',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="font-sans bg-obsidian text-white min-h-screen selection:bg-crimson selection:text-white">
+
+  <!-- Login View -->
+  <div id="loginView" class="min-h-screen flex items-center justify-center p-4 hero-glow">
+    <div class="w-full max-w-md rounded-3xl bg-carbon border border-white/15 p-7 sm:p-9 shadow-2xl space-y-6">
+      <div class="flex items-center gap-3">
+        <img src="/assets/kengo-logo.png" width="420" height="342" alt="Kengo Media" class="w-11 h-11 rounded-xl object-cover border border-white/10" />
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.2em] text-crimson font-semibold">Kengo Media by Akhand</p>
+          <h1 class="font-display text-2xl font-bold text-white">Quote Queries Desk</h1>
+        </div>
+      </div>
+
+      <p class="text-sm text-zinc-400">
+        Sign in with your admin passcode to view incoming quote briefs, update deal status, reply via WhatsApp/email, and export leads.
+      </p>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label for="adminPassword" class="block text-xs text-zinc-400 mb-1.5">Admin Passcode</label>
+          <input id="adminPassword" type="password" required autocomplete="current-password" placeholder="Enter admin passcode" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-white/15 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-crimson" />
+        </div>
+        <p id="loginError" class="hidden text-xs text-crimson font-medium"></p>
+        <button type="submit" class="w-full py-3 rounded-full bg-gradient-to-r from-crimson to-ember hover:brightness-110 text-white font-semibold text-sm shadow-lg shadow-crimson/25 transition-all">
+          Unlock Queries Desk
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs text-zinc-500">
+        <a href="/" class="hover:text-white transition-colors inline-flex items-center gap-1">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>Back to Main Site</span>
+        </a>
+        <span class="font-mono">ADMIN_PASSWORD</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard View -->
+  <div id="dashboardView" class="hidden min-h-screen flex flex-col">
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-30 bg-obsidian/85 backdrop-blur-xl border-b border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <a href="/" class="flex items-center gap-2.5 shrink-0">
+            <img src="/assets/kengo-logo.png" width="420" height="342" alt="Kengo Media" class="w-8 h-8 rounded-lg object-cover border border-white/10" />
+            <span class="font-display font-bold text-base tracking-tight text-white">KENGO DESK</span>
+          </a>
+          <span class="hidden sm:inline-block text-zinc-600">/</span>
+          <span class="hidden sm:inline-block text-xs text-zinc-400 truncate">Client Quote Queries</span>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <span id="notifyBadge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] text-zinc-400"></span>
+          <button type="button" id="refreshBtn" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-zinc-200 inline-flex items-center gap-1.5 transition-colors">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Refresh</span>
+          </button>
+          <a href="/api/quotes/export.csv" class="px-3.5 py-1.5 rounded-full bg-crimson hover:bg-ember text-xs font-semibold text-white inline-flex items-center gap-1.5 transition-colors">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Export CSV</span>
+          </a>
+          <button type="button" id="logoutBtn" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-zinc-300 transition-colors">
+            Lock
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Default Password Warning Banner -->
+    <div id="defaultPassBanner" class="hidden bg-amber-500/10 border-b border-amber-500/25 px-4 py-2 text-center text-xs text-amber-300">
+      Running with the default local passcode (<code class="font-mono text-white">kengo2026</code>). Set the <code class="font-mono text-white">ADMIN_PASSWORD</code> environment variable before hosting live.
+    </div>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+      <!-- KPI Row -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4" id="kpiGrid">
+        <div class="rounded-2xl bg-carbon border border-white/10 p-4">
+          <p class="text-[11px] uppercase tracking-wider text-zinc-400">Total Queries</p>
+          <p id="kpiTotal" class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">0</p>
+        </div>
+        <div class="rounded-2xl bg-carbon border border-crimson/30 p-4">
+          <p class="text-[11px] uppercase tracking-wider text-crimson font-semibold">New / Unread</p>
+          <p id="kpiNew" class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">0</p>
+        </div>
+        <div class="rounded-2xl bg-carbon border border-white/10 p-4">
+          <p class="text-[11px] uppercase tracking-wider text-zinc-400">In Discussion</p>
+          <p id="kpiContacted" class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">0</p>
+        </div>
+        <div class="rounded-2xl bg-carbon border border-white/10 p-4">
+          <p class="text-[11px] uppercase tracking-wider text-zinc-400">Proposal Sent</p>
+          <p id="kpiProposal" class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">0</p>
+        </div>
+        <div class="rounded-2xl bg-carbon border border-emerald-500/30 p-4 col-span-2 lg:col-span-1">
+          <p class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">Won</p>
+          <p id="kpiWon" class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-1.5" id="statusFilters">
+          <button type="button" data-status="all" class="status-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-crimson text-white transition-all">All</button>
+          <button type="button" data-status="new" class="status-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-carbon border border-white/10 text-zinc-300 hover:text-white transition-all">New</button>
+          <button type="button" data-status="contacted" class="status-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-carbon border border-white/10 text-zinc-300 hover:text-white transition-all">Contacted</button>
+          <button type="button" data-status="proposal_sent" class="status-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-carbon border border-white/10 text-zinc-300 hover:text-white transition-all">Proposal Sent</button>
+          <button type="button" data-status="won" class="status-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-carbon border border-white/10 text-zinc-300 hover:text-white transition-all">Won</button>
+          <button type="button" data-status="archived" class="status-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-carbon border border-white/10 text-zinc-300 hover:text-white transition-all">Archived</button>
+        </div>
+
+        <div class="flex flex-wrap sm:flex-nowrap gap-2">
+          <div class="relative flex-1 sm:w-64">
+            <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="searchInput" type="search" placeholder="Search name, brand, ref, brief..." class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-carbon border border-white/10 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-crimson" />
+          </div>
+          <select id="budgetFilter" class="px-3 py-2 rounded-xl bg-carbon border border-white/10 text-xs sm:text-sm text-zinc-200 focus:outline-none focus:border-crimson">
+            <option value="all">All Budgets</option>
+            <option value="₹25k – ₹50k/mo">₹25k – ₹50k/mo</option>
+            <option value="₹50k – ₹1.5L/mo">₹50k – ₹1.5L/mo</option>
+            <option value="₹1.5L+/mo">₹1.5L+/mo</option>
+            <option value="One-Time Sprint">One-Time Sprint</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Main Workspace: List + Inspector -->
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <!-- Queries List -->
+        <div class="lg:col-span-7 space-y-3" id="quotesList"></div>
+
+        <!-- Detail Inspector -->
+        <div class="lg:col-span-5 lg:sticky lg:top-24 rounded-3xl bg-carbon border border-white/10 p-6" id="quoteDetail">
+          <div class="text-center py-12 text-zinc-500 space-y-2">
+            <i data-lucide="inbox" class="w-8 h-8 mx-auto text-zinc-600"></i>
+            <p class="text-sm font-medium text-zinc-300">Select a quote query to inspect</p>
+            <p class="text-xs">View full client brief, reply via WhatsApp or email, and track status.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite" class="fixed top-20 right-4 z-50 px-4 py-2.5 rounded-xl bg-carbon border border-white/15 text-xs sm:text-sm font-medium text-white shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-2">
+    Done!
+  </div>
+
+  <script src="/js/admin.js" defer></script>
+</body>
+</html>

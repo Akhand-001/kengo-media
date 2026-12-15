@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: kengo-media-site
+    runtime: python
+    plan: starter
+    buildCommand: ""
+    startCommand: python3 server.py
+    healthCheckPath: /api/health
+    envVars:
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DB_PATH
+        value: /var/data/kengo_quotes.db
+    disk:
+      name: kengo-quotes-data
+      mountPath: /var/data
+      sizeGB: 1
